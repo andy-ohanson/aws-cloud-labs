@@ -1,0 +1,116 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Portfolio reconstruction of the Lab 4 Apache service for an isolated HTTP demonstration.
+
+Parameters:
+  Network:
+    Type: AWS::EC2::VPC::Id
+    Description: Existing VPC with internet connectivity.
+  ZoneA:
+    Type: AWS::EC2::Subnet::Id
+    Description: First public subnet in the selected VPC.
+  ZoneB:
+    Type: AWS::EC2::Subnet::Id
+    Description: Second public subnet in a different Availability Zone.
+  LinuxImage:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+    Description: Regional Amazon Linux 2023 x86-64 image parameter.
+
+Resources:
+  EdgeIngress:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Public IPv4 HTTP for the demonstration listener
+      VpcId: !Ref Network
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          CidrIp: 0.0.0.0/0
+
+  ApacheIngress:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Accept traffic from the load balancer only
+      VpcId: !Ref Network
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          SourceSecurityGroupId: !Ref EdgeIngress
+
+  Gateway:
+    Type: AWS::ElasticLoadBalancingV2::LoadBalancer
+    Properties:
+      Type: application
+      Scheme: internet-facing
+      IpAddressType: ipv4
+      SecurityGroups: [!Ref EdgeIngress]
+      Subnets: [!Ref ZoneA, !Ref ZoneB]
+
+  ApacheTargets:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      VpcId: !Ref Network
+      TargetType: instance
+      Protocol: HTTP
+      Port: 80
+      HealthCheckProtocol: HTTP
+      HealthCheckPath: /
+      Matcher:
+        HttpCode: '200'
+
+  HttpListener:
+    Type: AWS::ElasticLoadBalancingV2::Listener
+    Properties:
+      LoadBalancerArn: !Ref Gateway
+      Protocol: HTTP
+      Port: 80
+      DefaultActions:
+        - Type: forward
+          TargetGroupArn: !Ref ApacheTargets
+
+  ApacheTemplate:
+    Type: AWS::EC2::LaunchTemplate
+    Properties:
+      LaunchTemplateData:
+        ImageId: !Ref LinuxImage
+        InstanceType: t3.small
+        SecurityGroupIds: [!Ref ApacheIngress]
+        MetadataOptions:
+          HttpTokens: required
+          HttpPutResponseHopLimit: 1
+        BlockDeviceMappings:
+          - DeviceName: /dev/xvda
+            Ebs:
+              Encrypted: true
+              DeleteOnTermination: true
+              VolumeType: gp3
+              VolumeSize: 10
+        UserData:
+          Fn::Base64: |
+            #!/bin/bash
+            set -eu
+            dnf install -y httpd
+            printf '%s\n' '<!doctype html><html lang="en"><title>Web lab</title><h1>Apache is ready</h1></html>' > /var/www/html/index.html
+            systemctl enable --now httpd
+
+  ApacheFleet:
+    Type: AWS::AutoScaling::AutoScalingGroup
+    DependsOn: HttpListener
+    Properties:
+      VPCZoneIdentifier: [!Ref ZoneA, !Ref ZoneB]
+      MinSize: '2'
+      DesiredCapacity: '2'
+      MaxSize: '4'
+      HealthCheckType: ELB
+      HealthCheckGracePeriod: 300
+      TargetGroupARNs: [!Ref ApacheTargets]
+      LaunchTemplate:
+        LaunchTemplateId: !Ref ApacheTemplate
+        Version: !GetAtt ApacheTemplate.LatestVersionNumber
+
+Outputs:
+  LoadBalancerDNS:
+    Description: DNS name for the temporary HTTP endpoint
+    Value: !GetAtt Gateway.DNSName

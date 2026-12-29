@@ -1,5 +1,7 @@
 # AWS cloud labs
 
+[![CloudFormation static checks](https://github.com/andy-ohanson/aws-cloud-labs/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/andy-ohanson/aws-cloud-labs/actions/workflows/validate.yml)
+
 I use infrastructure as code to build and inspect AWS systems. These case studies connect resource configuration with deployment evidence and explain the security trade-offs behind each design.
 
 ## Project index
@@ -19,4 +21,6 @@ cfn-lint -r us-east-1 -t labs/04-cloudformation/templates/apache-lab.yaml
 python -m unittest discover -s labs/04-cloudformation/tests -v
 ```
 
-The [workflow](.github/workflows/validate.yml) runs these checks on pushes and pull requests. The local run passed seven tests. GitHub Actions has yet to run. The [verification record](labs/04-cloudformation/results/verification.md) distinguishes the original deployment from the independently written template.
+The independently written portfolio template passed **7/7 offline tests** locally on Windows and on [Ubuntu in GitHub Actions](https://github.com/andy-ohanson/aws-cloud-labs/actions/runs/52436124802/job/162207533629). Both checks reported zero `cfn-lint` diagnostics and no broken dependencies.
+
+The [workflow](.github/workflows/validate.yml) runs on pushes and pull requests. The [verification record](labs/04-cloudformation/results/verification.md) separates these checks from the historical AWS deployment.

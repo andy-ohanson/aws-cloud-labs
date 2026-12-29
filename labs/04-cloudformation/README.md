@@ -35,12 +35,18 @@ Solid connections show the traffic path and the launch template input. Dashed co
 3. **Traffic and health.** The listener forwarded requests to an instance target group. The group checked `/` on port 80. Auto Scaling used Elastic Load Balancing health checks with a 300-second grace period.
 4. **Verification.** I checked stack events, instance state, target health, browser responses and CloudWatch. The evidence supports a working service at the time of capture. It does not establish failover or scaling under load.
 
+## Portfolio template validation
+
+The independent template passed **7/7 offline tests** on Windows and on [Ubuntu in GitHub Actions](https://github.com/andy-ohanson/aws-cloud-labs/actions/runs/52436124802/job/162207533629). On both platforms, `cfn-lint` reported zero diagnostics for `us-east-1` and `pip check` found no broken dependencies.
+
+The tests check resource dependencies, security group rules, required IMDSv2 tokens and encrypted root storage in the YAML. The reconstruction has never been deployed. The historical evidence leaves cross-zone distribution, scaling events, failover and cleanup unverified.
+
 ## Review and reproduce
 
 - [Resource map, parameters and dependencies](docs/template.md)
 - [Deployment, troubleshooting and cleanup guide](docs/operations.md)
 - [Security review and production limitations](docs/security.md)
-- [Historical evidence and local checks](results/verification.md)
+- [Historical evidence and validation results](results/verification.md)
 - [Offline validation commands](../../README.md#local-validation)
 
 The new template still uses public HTTP for an isolated demonstration. It requires an approved AWS environment for any deployment. The local checks do not create resources.

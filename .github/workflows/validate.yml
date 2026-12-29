@@ -24,3 +24,5 @@ jobs:
         run: cfn-lint -r us-east-1 -t labs/04-cloudformation/templates/apache-lab.yaml
       - name: Verify resource relationships and security controls
         run: python -m unittest discover -s labs/04-cloudformation/tests -v
+      - name: Verify Lab 3 target health and capacity reporting
+        run: python -m unittest discover -s labs/03-elastic-load-balancing/tests -v

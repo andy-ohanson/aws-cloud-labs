@@ -1,0 +1,7 @@
+{
+  "targets": [
+    {"name": "web-a", "zone": "zone-a", "state": "healthy"},
+    {"name": "web-b", "zone": "zone-a", "state": "healthy"}
+  ],
+  "group": {"desired": 2, "observed": 0}
+}

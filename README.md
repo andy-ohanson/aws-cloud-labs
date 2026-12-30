@@ -8,6 +8,8 @@ I use AWS console evidence and infrastructure as code to investigate how web app
 
 | Project | Skills | Verified outcome |
 | --- | --- | --- |
+| [Lab 1 — EC2 and Django](labs/01-ec2-django/README.md) | EC2, Elastic IP, SSH, Django | The Movies page and admin login form loaded through the Elastic IP on port 8000. |
+| [Lab 2 — S3 static website](labs/02-s3-static-website/README.md) | S3 uploads, bucket policies, static hosting, CORS | S3 reported 14 successful uploads. The website loaded and one capture showed a bucket access error. |
 | [Lab 3 — Elastic Load Balancing](labs/03-elastic-load-balancing/README.md) | EC2, target health, launch templates, Auto Scaling, CloudWatch | Both targets were healthy in one zone. The Auto Scaling group showed zero instances while updating toward a desired capacity of two. [Evidence](labs/03-elastic-load-balancing/results/observations.md) |
 | [Lab 4 — CloudFormation and Apache](labs/04-cloudformation/README.md) | CloudFormation, EC2 Auto Scaling, Application Load Balancer, CloudWatch, security groups | The stack reached `CREATE_COMPLETE` and both targets were healthy. The two instances appeared in one zone despite a two-zone configuration. [Evidence](labs/04-cloudformation/results/verification.md) |
 
